@@ -17,8 +17,9 @@ Desainnya profesional dan responsif untuk Android, iOS, tablet, laptop, dan PC. 
 ## Fitur frontend
 
 - Beranda publik bergaya landing page dapat dibuka tanpa login, dengan navigasi ke arsip bulanan dan pencarian Surat Masuk/Keluar.
+- Beranda publik menampilkan informasi aktif yang dikelola admin melalui menu **Input Informasi**.
 - Pengunjung publik hanya melihat nomor, tanggal, kategori, dan status surat. Login admin diperlukan untuk melihat serta mengelola rincian surat.
-- Dashboard dan fitur admin tetap memerlukan login.
+- Menu admin **Input Informasi** menggantikan Dashboard Admin lama. Informasi yang disimpan admin tampil pada Beranda Publik.
 - Admin dapat mengganti gambar latar halaman login dari Dashboard Admin; gambar PNG/JPG/WebP maksimal 2 MB disimpan di folder Google Drive yang ditentukan.
 - Password awal admin: `1122`.
 - Sesi login tersimpan di browser sampai admin menekan **Logout**.
@@ -57,6 +58,22 @@ Backend otomatis membuat sheet bernama **Data** dengan header:
 
 Jangan mengubah nama sheet dan urutan header setelah aplikasi dipakai, kecuali kode backend juga disesuaikan.
 
+## Sheet Informasi
+
+Backend juga membuat sheet **Informasi** untuk konten Beranda Publik:
+
+| Kolom | Isi |
+|---|---|
+| ID | ID unik otomatis |
+| Waktu Dibuat / Waktu Diubah | Jejak pembuatan dan perubahan |
+| Judul | Judul informasi |
+| Isi | Isi informasi |
+| Gambar | Link gambar publik opsional |
+| Tautan | Link detail opsional |
+| Status | `Tampil` atau `Sembunyikan` |
+
+Admin mengelola sheet ini melalui menu **Input Informasi**. Hanya baris dengan status `Tampil` yang ditampilkan di Beranda Publik.
+
 ## Menu Surat, Arsip, dan Laporan
 
 Dashboard admin kini memiliki menu tambahan di sidebar desktop dan bottom navigation ponsel:
@@ -86,9 +103,9 @@ Backend otomatis membuat sheet **SuratMasuk** dan **SuratKeluar** dengan header 
 | Keterangan | Catatan tambahan |
 | Link File | Tautan file surat, misalnya Google Drive, diawali `http://` atau `https://` |
 
-File yang diunggah langsung disimpan ke folder Google Drive `1Gtr5bdmm9iILq6aek7SeWs217F9Lxgrr` milik akun yang menjalankan Apps Script. Akun Apps Script harus memiliki akses editor atau akses yang cukup pada folder tersebut. Link berbagi dibuat dengan akses **siapa pun yang memiliki link dapat melihat**; jangan unggah surat rahasia atau data pribadi. Unggahan langsung hanya tersedia setelah `APPS_SCRIPT_URL` tersambung, dan batas 2 MB per file divalidasi di frontend serta backend. Pengguna juga tetap dapat memasukkan tautan file yang sudah ada.
+File yang diunggah langsung dikirim sebagai multipart tanpa konversi Base64, lalu disimpan ke folder Google Drive `1Gtr5bdmm9iILq6aek7SeWs217F9Lxgrr` milik akun yang menjalankan Apps Script. Akun Apps Script harus memiliki akses editor atau akses yang cukup pada folder tersebut. Link berbagi dibuat dengan akses **siapa pun yang memiliki link dapat melihat**; jangan unggah surat rahasia atau data pribadi. Unggahan langsung hanya tersedia setelah `APPS_SCRIPT_URL` tersambung, dan batas 2 MB per file divalidasi di frontend serta backend. Pengguna juga tetap dapat memasukkan tautan file yang sudah ada.
 
-Gambar latar halaman login dapat diganti admin dari panel **Gambar halaman login** pada Dashboard Admin. Format yang didukung PNG, JPG, dan WebP, maksimal 2 MB. Gambar disimpan ke folder Drive yang sama dengan file surat dan diberi akses siapa pun yang memiliki link agar dapat ditampilkan di halaman publik. Untuk mengaktifkan penggantian gambar, isi `API_TOKEN` dengan nilai yang sama di `Code.gs` dan `index.html`, lalu deploy ulang keduanya.
+Gambar latar halaman login dapat diganti admin dari panel **Gambar halaman login** pada Dashboard Admin. Format yang didukung PNG, JPG, dan WebP, maksimal 2 MB. Gambar dikirim langsung sebagai multipart, disimpan ke folder Drive yang sama dengan file surat, dan diberi akses siapa pun yang memiliki link agar dapat ditampilkan di halaman publik.
 
 Jangan mengubah nama sheet dan urutan header setelah aplikasi dipakai. Bila backend lama sudah terdeploy, tempel `Code.gs` terbaru lalu buat **New version** pada deployment Apps Script agar action surat aktif; URL `/exec` biasanya tetap sama. Jalankan `setupSpreadsheet` sekali bila ingin ketiga sheet dibuat sebelum website dibuka.
 
@@ -129,7 +146,7 @@ Ganti `1122` dengan password baru, simpan, lalu deploy ulang frontend ke Vercel.
 2. Hapus seluruh isi editor bawaan.
 3. Buka file `Code.gs` dari paket ini, salin seluruh isinya, lalu tempel ke editor Apps Script.
 4. Klik ikon **Save**.
-5. Pilih fungsi `setupSpreadsheet`, klik **Run**, lalu izinkan akses Spreadsheet dan Google Drive bila Google memintanya. Sheet **Data**, **SuratMasuk**, dan **SuratKeluar** akan dibuat, lalu fungsi memeriksa akses ke folder Drive yang ditentukan.
+5. Pilih fungsi `setupSpreadsheet`, klik **Run**, lalu izinkan akses Spreadsheet dan Google Drive bila Google memintanya. Sheet **Data**, **SuratMasuk**, **SuratKeluar**, dan **Informasi** akan dibuat, lalu fungsi memeriksa akses ke folder Drive yang ditentukan.
 6. Klik **Deploy → New deployment**.
 7. Klik ikon roda gigi di **Select type**, pilih **Web app**.
 8. Isi:

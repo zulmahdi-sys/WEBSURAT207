@@ -168,12 +168,21 @@ body:not(.admin-session) main.wrap{max-width:1160px;margin:0 auto;padding:38px 2
 .landing-card-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:16px;border-radius:13px;background:color-mix(in srgb,var(--brand) 13%,var(--surface));color:var(--brand2);font-size:1.2rem}
 .landing-card strong{display:block;font-size:1.02rem}
 .landing-card p{margin:7px 0 0;color:var(--muted);font-size:.88rem;line-height:1.55}
+.landing-card-image{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:14px;background:var(--surface2)}
+.landing-card-link{display:inline-block;margin-top:12px;color:var(--accent);font-weight:850;text-decoration:none}
+.info-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.info-form .full{grid-column:1/-1}
+.info-table td,.info-table th{vertical-align:top}
+.info-table .info-preview{max-width:220px}
+.info-table .info-preview strong{display:block;margin-bottom:4px}
+.info-table .info-preview p{margin:0;color:var(--muted);line-height:1.5}
+.info-thumb{width:72px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .landing-notice{margin-top:18px;padding:15px 18px;border:1px solid var(--line);border-radius:15px;background:var(--surface2);color:var(--muted);font-size:.85rem;line-height:1.55}
 .public-footer{display:none}
 body:not(.admin-session) .public-footer{display:block;max-width:1160px;margin:0 auto;padding:0 24px 28px;color:var(--muted);font-size:.8rem}
 body.locked .public-footer{visibility:hidden}
 @media(max-width:860px){.landing-hero{grid-template-columns:1fr}.landing-emblem{min-height:220px}.landing-emblem img{height:220px}.landing-cards{grid-template-columns:1fr 1fr}}
-@media(max-width:680px){.public-header{align-items:flex-start;padding:12px 15px;flex-wrap:wrap}.public-nav{width:100%;justify-content:space-between;gap:4px}.public-nav button:not(.btn){padding:8px;font-size:.82rem}.public-brand img{width:42px;height:42px}.landing-hero{gap:8px;padding:28px 22px;border-radius:22px}.landing-hero h2{font-size:2.25rem}.landing-hero p{font-size:.94rem}.landing-emblem{min-height:190px}.landing-emblem img{height:190px}.landing-services{margin-top:34px}.landing-section-head{display:block}.landing-cards{grid-template-columns:1fr}.landing-card{min-height:unset}}
+@media(max-width:680px){.public-header{align-items:flex-start;padding:12px 15px;flex-wrap:wrap}.public-nav{width:100%;justify-content:space-between;gap:4px}.public-nav button:not(.btn){padding:8px;font-size:.82rem}.public-brand img{width:42px;height:42px}.landing-hero{gap:8px;padding:28px 22px;border-radius:22px}.landing-hero h2{font-size:2.25rem}.landing-hero p{font-size:.94rem}.landing-emblem{min-height:190px}.landing-emblem img{height:190px}.landing-services{margin-top:34px}.landing-section-head{display:block}.landing-cards{grid-template-columns:1fr}.landing-card{min-height:unset}.info-form{grid-template-columns:1fr}.info-form .full{grid-column:auto}}
 .shake{animation:shake .35s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media(max-width:1100px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search-field{grid-column:1/-1}}
 @media(max-width:860px){
@@ -282,7 +291,7 @@ body.locked .public-footer{visibility:hidden}
 <a href="#beranda" data-view="beranda" class="active"><span class="side-ico" aria-hidden="true">⌂</span>Beranda Publik</a>
 <a href="#arsip-masuk" data-view="arsip-masuk"><span class="side-ico" aria-hidden="true">⇩</span>Arsip &amp; Cari Masuk</a>
 <a href="#arsip-keluar" data-view="arsip-keluar"><span class="side-ico" aria-hidden="true">⇪</span>Arsip &amp; Cari Keluar</a>
-<a href="#dashboard" data-view="dashboard" class="admin-only"><span class="side-ico" aria-hidden="true">▦</span>Dashboard Admin</a>
+<a href="#informasi" data-view="informasi" class="admin-only"><span class="side-ico" aria-hidden="true">✎</span>Input Informasi</a>
 <a href="#surat-masuk" data-view="surat-masuk" class="admin-only"><span class="side-ico" aria-hidden="true">⇩</span>Kelola Surat Masuk</a>
 <a href="#surat-keluar" data-view="surat-keluar" class="admin-only"><span class="side-ico" aria-hidden="true">⇪</span>Kelola Surat Keluar</a>
 <a href="#laporan" data-view="laporan" class="admin-only"><span class="side-ico" aria-hidden="true">▧</span>Laporan</a>
@@ -308,12 +317,26 @@ body.locked .public-footer{visibility:hidden}
 </section>
 <section class="landing-services" aria-labelledby="landingServicesTitle">
 <div class="landing-section-head"><div><h3 id="landingServicesTitle">Layanan informasi surat</h3><p>Akses arsip publik dengan cepat dan praktis.</p></div></div>
-<div class="landing-cards">
-<button class="landing-card" type="button" data-goto="arsip-masuk"><span class="landing-card-icon" aria-hidden="true">⇩</span><strong>Arsip Surat Masuk</strong><p>Cari surat masuk berdasarkan bulan, nomor, kategori, dan status.</p></button>
-<button class="landing-card" type="button" data-goto="arsip-keluar"><span class="landing-card-icon" aria-hidden="true">⇧</span><strong>Arsip Surat Keluar</strong><p>Telusuri surat keluar dan gunakan filter periode bulanan.</p></button>
-<button class="landing-card" type="button" id="landingAdminLogin"><span class="landing-card-icon" aria-hidden="true">⌑</span><strong>Area Admin</strong><p>Login untuk mengelola data, surat, lampiran, dan laporan.</p></button>
+<div class="landing-cards" id="publicInformationCards"></div>
+<div class="landing-notice" id="publicInformationNotice">Informasi yang tampil di beranda dikelola oleh admin.</div>
+</section>
 </div>
-<div class="landing-notice">Informasi yang tersedia untuk publik dibatasi pada nomor surat, tanggal, kategori, dan status. Rincian lainnya tersedia setelah admin login.</div>
+<div class="view" id="view-informasi">
+<section class="panel">
+<div class="panel-head"><div><h3>Input Informasi Beranda</h3><p>Tambahkan atau ubah informasi yang tampil pada Beranda Publik.</p></div></div>
+<form class="info-form" id="informationForm" novalidate>
+<input type="hidden" id="informationId">
+<div class="field full"><label for="informationTitle">Judul Informasi *</label><input id="informationTitle" maxlength="160" placeholder="Judul informasi"></div>
+<div class="field full"><label for="informationBody">Isi Informasi *</label><textarea id="informationBody" maxlength="1000" placeholder="Tuliskan informasi untuk pengunjung"></textarea></div>
+<div class="field"><label for="informationImage">Link Gambar</label><input id="informationImage" type="url" maxlength="1000" placeholder="https://..."></div>
+<div class="field"><label for="informationLink">Tautan Informasi</label><input id="informationLink" type="url" maxlength="1000" placeholder="https://..."></div>
+<div class="field"><label for="informationStatus">Status</label><select id="informationStatus"><option>Tampil</option><option>Sembunyikan</option></select></div>
+<div class="form-actions full"><button class="btn" id="informationResetBtn" type="button">Reset</button><button class="btn primary" id="informationSaveBtn" type="submit">Simpan Informasi</button></div>
+</form>
+</section>
+<section class="panel">
+<div class="panel-head"><div><h3>Daftar Informasi</h3><p id="informationResultInfo">Memuat informasi…</p></div></div>
+<div class="table-wrap"><table class="letter-table info-table" aria-label="Daftar informasi beranda"><thead><tr><th>Informasi</th><th>Gambar</th><th>Tautan</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody id="informationTableBody"></tbody></table></div>
 </section>
 </div>
 <div class="view" id="view-dashboard">
@@ -493,6 +516,8 @@ const ADMIN_PASSWORD = "1122"; // Password awal admin — ganti sebelum dipublik
 const $ = (id) => document.getElementById(id);
 const isOnlineMode = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(APPS_SCRIPT_URL.trim());
 const DEMO_KEY = "dataku-demo-data-v1";
+const INFORMATION_DEMO_KEY = "dataku-demo-information-v1";
+const INFORMATION_CATEGORY = "__INFORMASI_PUBLIK__";
 const THEME_KEY = "dataku-theme";
 const ADMIN_SESSION_KEY = "dataku-admin-session-v1";
 let allData = [];
@@ -500,6 +525,8 @@ let filteredData = [];
 let currentPage = 1;
 let deleteCandidate = null;
 let letterDeleteCandidate = null;
+let information = [];
+let informationDeleteCandidate = null;
 let busy = false;
 
 const seedData = [
@@ -512,6 +539,16 @@ function escapeHtml(value){return String(value ?? "").replace(/[&<>"']/g,(c)=>({
 function formatNumber(value){return new Intl.NumberFormat("id-ID",{maximumFractionDigits:2}).format(Number(value)||0);}
 function formatDate(value){if(!value)return "-";const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);return new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeStyle:"short"}).format(d);}
 function normalizeRecord(r){return{id:String(r.id||r.ID||""),createdAt:r.createdAt||r["Waktu Dibuat"]||"",updatedAt:r.updatedAt||r["Waktu Diubah"]||"",name:String(r.name||r.Nama||""),category:String(r.category||r.Kategori||"Umum"),status:String(r.status||r.Status||"Aktif"),amount:Number(r.amount??r.Jumlah??0)||0,note:String(r.note||r.Keterangan||"")};}
+function normalizeInformation(r){
+  let details={isi:"",gambar:"",tautan:"",status:"Tampil"};
+  if(r&&r.category===INFORMATION_CATEGORY&&r.note){
+    try{details={...details,...JSON.parse(r.note)};}catch(e){}
+  }
+  return{id:String(r.id||r.ID||""),createdAt:r.createdAt||r["Waktu Dibuat"]||"",updatedAt:r.updatedAt||r["Waktu Diubah"]||"",
+    judul:String(r.judul||r.Judul||r.name||r.Nama||""),isi:String(r.isi||r.Isi||details.isi||""),
+    gambar:String(r.gambar||r.Gambar||details.gambar||""),tautan:String(r.tautan||r.Tautan||details.tautan||""),
+    status:String(r.status||r.Status||details.status||"Tampil")};
+}
 function toast(message,type=""){const el=document.createElement("div");el.className="toast "+type;el.textContent=message;$("toastWrap").appendChild(el);setTimeout(()=>el.remove(),4200);}
 function setBusy(value){busy=value;$("dataPanel").classList.toggle("loading",value);["saveBtn","confirmDeleteBtn","refreshBtn","refreshBtnTop"].forEach(id=>{if($(id))$(id).disabled=value;});}
 function isAdminLoggedIn(){
@@ -543,13 +580,13 @@ function loginAdmin(event){
     $("adminPassword").select();return;
   }
   localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({loggedIn:true,loginAt:new Date().toISOString()}));
-  $("adminPassword").value="";$("loginError").textContent="";document.body.classList.remove("locked");updateAdminUI();showView("dashboard");loadData(false);
+  $("adminPassword").value="";$("loginError").textContent="";document.body.classList.remove("locked");updateAdminUI();showView("informasi");loadData(false);
   toast("Login berhasil. Selamat datang, Admin.","success-toast");
 }
 function logoutAdmin(){
   localStorage.removeItem(ADMIN_SESSION_KEY);document.body.classList.remove("locked");closeForm();closeDelete();resetLetterForm("masuk");resetLetterForm("keluar");
   allData=[];filteredData=[];applyFilters();letters={masuk:letters.masuk.map(publicLetterRecord),keluar:letters.keluar.map(publicLetterRecord)};
-  updateAdminUI();showView("beranda");["masuk","keluar"].forEach(type=>{renderLetters(type);renderArchive(type);});renderReport();loadLetters();
+  updateAdminUI();showView("beranda");["masuk","keluar"].forEach(type=>{renderLetters(type);renderArchive(type);});renderReport();loadLetters();loadInformation();
   toast("Anda sudah logout. Portal publik tetap dapat diakses.");
 }
 function updateConnectionUI(){
@@ -578,9 +615,9 @@ function apiRequest(action,payload={}){
 async function loadData(showToast=false){
   setBusy(true);
   try{
-    if(isOnlineMode){const res=await apiRequest("list");if(!isAdminLoggedIn())return;allData=(res.data||[]).map(normalizeRecord);}
+    if(isOnlineMode){const res=await apiRequest("list");if(!isAdminLoggedIn())return;allData=(res.data||[]).map(normalizeRecord).filter(item=>item.category!==INFORMATION_CATEGORY);}
     else allData=loadDemo();
-    refreshCategoryFilter();applyFilters();await loadLetters();
+    refreshCategoryFilter();applyFilters();await loadLetters();await loadInformation();
     if(showToast)toast(isOnlineMode?"Data berhasil disinkronkan dari Spreadsheet.":"Data demo lokal berhasil dimuat.","success-toast");
   }catch(err){toast(err.message,"error-toast");allData=[];applyFilters();}
   finally{setBusy(false);}
@@ -663,16 +700,23 @@ async function saveData(event){
     refreshCategoryFilter();applyFilters();closeForm();toast(payload.id?"Data berhasil diperbarui.":"Data baru berhasil ditambahkan.","success-toast");
   }catch(err){toast(err.message,"error-toast");}finally{setBusy(false);}
 }
-function openDelete(id){if(!requireAdmin("menghapus data"))return;letterDeleteCandidate=null;deleteCandidate=allData.find(d=>d.id===id);if(!deleteCandidate)return;$("deleteText").textContent=`Hapus “${deleteCandidate.name}”? Data yang dihapus tidak dapat dikembalikan dari aplikasi.`;$("deleteModal").classList.add("open");}
+function openDelete(id){if(!requireAdmin("menghapus data"))return;letterDeleteCandidate=null;deleteCandidate=allData.find(d=>d.id===id);if(!deleteCandidate)return;deleteCandidate.kind="data";$("deleteText").textContent=`Hapus “${deleteCandidate.name}”? Data yang dihapus tidak dapat dikembalikan dari aplikasi.`;$("deleteModal").classList.add("open");}
 function closeDelete(){$("deleteModal").classList.remove("open");deleteCandidate=null;letterDeleteCandidate=null;}
 async function confirmDelete(){
   if(!requireAdmin("menghapus data"))return;if(busy)return;
   if(letterDeleteCandidate){await confirmDeleteLetter();return;}
   if(!deleteCandidate)return;setBusy(true);
   try{
-    if(isOnlineMode)await apiRequest("delete",{id:deleteCandidate.id});
-    allData=allData.filter(d=>d.id!==deleteCandidate.id);if(!isOnlineMode)saveDemo();
-    refreshCategoryFilter();applyFilters();closeDelete();toast("Data berhasil dihapus.","success-toast");
+    if(deleteCandidate.kind==="information"){
+      if(isOnlineMode)await apiRequest("delete",{id:deleteCandidate.id});
+      information=information.filter(item=>item.id!==deleteCandidate.id);
+      if(!isOnlineMode)saveDemoInformation();
+      renderInformationTable();renderPublicInformation();closeDelete();toast("Informasi berhasil dihapus.","success-toast");
+    }else{
+      if(isOnlineMode)await apiRequest("delete",{id:deleteCandidate.id});
+      allData=allData.filter(d=>d.id!==deleteCandidate.id);if(!isOnlineMode)saveDemo();
+      refreshCategoryFilter();applyFilters();closeDelete();toast("Data berhasil dihapus.","success-toast");
+    }
   }catch(err){toast(err.message,"error-toast");}finally{setBusy(false);}
 }
 function csvEscape(v){const s=String(v??"");return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
@@ -719,6 +763,115 @@ async function importCsv(file){
   }catch(err){toast(err.message,"error-toast");}finally{setBusy(false);$("importFile").value="";}
 }
 
+/* ================= Modul Input Informasi ================= */
+function loadDemoInformation(){
+  try{
+    const raw=localStorage.getItem(INFORMATION_DEMO_KEY);
+    if(raw)return JSON.parse(raw).map(normalizeInformation);
+  }catch(e){}
+  const seed=[{id:"demo-info-1",judul:"Selamat datang di Portal Informasi",isi:"Temukan informasi dan arsip surat UIN Ar-Raniry melalui halaman ini.",gambar:"",tautan:"",status:"Tampil"}];
+  localStorage.setItem(INFORMATION_DEMO_KEY,JSON.stringify(seed));
+  return seed;
+}
+function saveDemoInformation(){localStorage.setItem(INFORMATION_DEMO_KEY,JSON.stringify(information));}
+async function loadInformation(){
+  try{
+    if(isOnlineMode){
+      const response=await apiRequest("list");
+      information=(response.data||[]).map(normalizeRecord).filter(item=>item.category===INFORMATION_CATEGORY)
+        .map(normalizeInformation);
+      if(!isAdminLoggedIn())information=information.filter(item=>item.status==="Tampil");
+    }else{
+      information=loadDemoInformation();
+      if(!isAdminLoggedIn())information=information.filter(item=>item.status==="Tampil");
+    }
+  }catch(err){
+    toast("Informasi belum dapat dimuat: "+err.message,"error-toast");
+    information=[];
+  }
+  renderPublicInformation();
+  if(isAdminLoggedIn())renderInformationTable();
+}
+function renderPublicInformation(){
+  const container=$("publicInformationCards");
+  if(!container)return;
+  const visible=information.filter(item=>item.status==="Tampil");
+  container.innerHTML=visible.length?visible.map(item=>`
+    <article class="landing-card">
+      ${item.gambar?`<img class="landing-card-image" src="${escapeHtml(item.gambar)}" alt="${escapeHtml(item.judul)}">`:""}
+      <strong>${escapeHtml(item.judul)}</strong>
+      <p>${escapeHtml(item.isi)}</p>
+      ${item.tautan?`<a class="landing-card-link" href="${escapeHtml(item.tautan)}" target="_blank" rel="noopener noreferrer">Lihat detail →</a>`:""}
+    </article>`).join(""):'<article class="landing-card"><strong>Belum ada informasi publik</strong><p>Informasi yang ditambahkan admin akan tampil di sini.</p></article>';
+  $("publicInformationNotice").textContent=visible.length?`Menampilkan ${visible.length} informasi publik.`:"Belum ada informasi publik yang ditampilkan.";
+}
+function resetInformationForm(){
+  $("informationForm").reset();$("informationId").value="";$("informationStatus").value="Tampil";
+  $("informationSaveBtn").textContent="Simpan Informasi";
+}
+function editInformation(id){
+  const item=information.find(record=>record.id===id);
+  if(!item)return;
+  $("informationId").value=item.id;$("informationTitle").value=item.judul;$("informationBody").value=item.isi;
+  $("informationImage").value=item.gambar;$("informationLink").value=item.tautan;$("informationStatus").value=item.status;
+  $("informationSaveBtn").textContent="Perbarui Informasi";
+  setTimeout(()=>$("informationTitle").focus(),60);
+}
+function renderInformationTable(){
+  $("informationTableBody").innerHTML=information.map(item=>`<tr>
+    <td data-label="Informasi"><div class="info-preview"><strong>${escapeHtml(item.judul)}</strong><p>${escapeHtml(item.isi)}</p></div></td>
+    <td data-label="Gambar">${item.gambar?`<img class="info-thumb" src="${escapeHtml(item.gambar)}" alt="">`:"-"}</td>
+    <td data-label="Tautan">${item.tautan?`<a class="file-link" href="${escapeHtml(item.tautan)}" target="_blank" rel="noopener noreferrer">Buka</a>`:"-"}</td>
+    <td data-label="Status"><span class="badge">${escapeHtml(item.status)}</span></td>
+    <td class="actions-cell"><div class="row-actions"><button class="btn small" type="button" data-information-edit="${escapeHtml(item.id)}">Edit</button><button class="btn small" type="button" data-information-delete="${escapeHtml(item.id)}">Hapus</button></div></td>
+  </tr>`).join("");
+  $("informationResultInfo").textContent=`Menampilkan ${information.length} informasi`;
+  $("informationTableBody").querySelectorAll("[data-information-edit]").forEach(button=>button.onclick=()=>editInformation(button.dataset.informationEdit));
+  $("informationTableBody").querySelectorAll("[data-information-delete]").forEach(button=>button.onclick=()=>openDeleteInformation(button.dataset.informationDelete));
+}
+function readInformationForm(){
+  const payload={
+    id:$("informationId").value,
+    judul:$("informationTitle").value.trim(),
+    isi:$("informationBody").value.trim(),
+    gambar:$("informationImage").value.trim(),
+    tautan:$("informationLink").value.trim(),
+    status:$("informationStatus").value
+  };
+  if(payload.judul.length<2||payload.isi.length<2){toast("Judul dan isi informasi wajib diisi.","error-toast");return null;}
+  if(payload.gambar&&!/^https?:\/\//i.test(payload.gambar)){toast("Link gambar harus diawali http:// atau https://.","error-toast");return null;}
+  if(payload.tautan&&!/^https?:\/\//i.test(payload.tautan)){toast("Tautan informasi harus diawali http:// atau https://.","error-toast");return null;}
+  return payload;
+}
+async function saveInformation(event){
+  event.preventDefault();if(!requireAdmin("menyimpan informasi")||busy)return;
+  const payload=readInformationForm();if(!payload)return;setBusy(true);
+  try{
+    let saved;
+    if(isOnlineMode){
+      const dataPayload={
+        id:payload.id,name:payload.judul,category:INFORMATION_CATEGORY,status:"Aktif",amount:0,
+        note:JSON.stringify({isi:payload.isi,gambar:payload.gambar,tautan:payload.tautan,status:payload.status})
+      };
+      const response=await apiRequest(payload.id?"update":"create",dataPayload);
+      saved=normalizeInformation(normalizeRecord(response.data));
+    }
+    else{const now=new Date().toISOString();saved={...payload,id:payload.id||"demo-info-"+Date.now(),createdAt:payload.id?(information.find(item=>item.id===payload.id)||{}).createdAt||now:now,updatedAt:now};}
+    if(payload.id)information=information.map(item=>item.id===saved.id?saved:item);else information.unshift(saved);
+    if(!isOnlineMode)saveDemoInformation();
+    renderInformationTable();renderPublicInformation();resetInformationForm();
+    toast("Informasi berhasil "+(payload.id?"diperbarui.":"ditambahkan."),"success-toast");
+  }catch(err){toast(err.message,"error-toast");}
+  finally{setBusy(false);}
+}
+function openDeleteInformation(id){
+  const item=information.find(record=>record.id===id);if(!item)return;
+  deleteCandidate={kind:"information",id:id};letterDeleteCandidate=null;
+  $("deleteTitle").textContent="Hapus Informasi?";
+  $("deleteText").textContent=`Hapus informasi “${item.judul}”?`;
+  $("deleteModal").classList.add("open");
+}
+
 /* ================= Modul Surat Masuk, Surat Keluar, Arsip & Laporan ================= */
 const LETTER_DEMO_KEY="dataku-demo-letters-v1";
 const MAX_FILE_BYTES=2*1024*1024;
@@ -761,7 +914,7 @@ function showView(name,scrollId=""){
   if(!isAdminLoggedIn()&&!publicViews.includes(name)){openAdminLogin();return;}
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.view===name&&!a.dataset.scroll));
-  const headings={beranda:["Beranda Publik","Informasi surat dan arsip publik"],dashboard:["Dashboard Admin","Data umum, surat, arsip, dan laporan"],"surat-masuk":["Kelola Surat Masuk","Tambah dan kelola surat masuk"],"surat-keluar":["Kelola Surat Keluar","Tambah dan kelola surat keluar"],"arsip-masuk":["Arsip Surat Masuk","Pencarian publik berdasarkan metadata surat"],"arsip-keluar":["Arsip Surat Keluar","Pencarian publik berdasarkan metadata surat"],laporan:["Laporan Surat","Ringkasan dan cetak laporan"]};
+  const headings={beranda:["Beranda Publik","Informasi surat dan arsip publik"],informasi:["Input Informasi","Kelola informasi yang tampil pada Beranda Publik"],dashboard:["Dashboard Admin","Data umum, surat, arsip, dan laporan"],"surat-masuk":["Kelola Surat Masuk","Tambah dan kelola surat masuk"],"surat-keluar":["Kelola Surat Keluar","Tambah dan kelola surat keluar"],"arsip-masuk":["Arsip Surat Masuk","Pencarian publik berdasarkan metadata surat"],"arsip-keluar":["Arsip Surat Keluar","Pencarian publik berdasarkan metadata surat"],laporan:["Laporan Surat","Ringkasan dan cetak laporan"]};
   const heading=headings[name]||headings.beranda;$("pageTitle").textContent=heading[0];$("pageSubtitle").textContent=heading[1];
   if(scrollId)setTimeout(()=>{const el=$(scrollId);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},50);
   else window.scrollTo({top:0,behavior:"smooth"});
@@ -832,26 +985,26 @@ function editLetter(type,id){
   $(type+"SaveBtn").textContent="Perbarui "+LETTER_CONFIG[type].label;
   setTimeout(()=>$(type+"Nomor").focus(),60);
 }
-function fileToBase64(file){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>{const result=String(reader.result||"");const comma=result.indexOf(",");if(comma<0)reject(new Error("File tidak dapat dibaca."));else resolve(result.slice(comma+1));};
-    reader.onerror=()=>reject(new Error("File tidak dapat dibaca."));
-    reader.readAsDataURL(file);
-  });
-}
-function postAppScriptAction(action,payload){
+function postAppScriptAction(action,payload,fileInput=null){
   return new Promise((resolve,reject)=>{
     const requestId="upload-"+Date.now()+"-"+Math.random().toString(36).slice(2);
     const frameName="datakuUploadFrame_"+requestId.replace(/[^A-Za-z0-9_]/g,"");
     const frame=document.createElement("iframe");
     const form=document.createElement("form");
     frame.name=frameName;frame.hidden=true;form.hidden=true;form.method="POST";form.action=APPS_SCRIPT_URL;form.target=frameName;
+    form.enctype="multipart/form-data";
     [["action",action],["requestId",requestId],["token",API_TOKEN],["payload",JSON.stringify(payload)]].forEach(([name,value])=>{
       const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);
     });
-    let timer;
-    function cleanup(){clearTimeout(timer);window.removeEventListener("message",onMessage);form.remove();frame.remove();}
+    let timer,originalParent=null,nextSibling=null;
+    if(fileInput){originalParent=fileInput.parentNode;nextSibling=fileInput.nextSibling;fileInput.name="file";form.appendChild(fileInput);}
+    function cleanup(){
+      clearTimeout(timer);window.removeEventListener("message",onMessage);form.remove();frame.remove();
+      if(fileInput&&originalParent){
+        if(nextSibling&&nextSibling.parentNode===originalParent)originalParent.insertBefore(fileInput,nextSibling);
+        else originalParent.appendChild(fileInput);
+      }
+    }
     function onMessage(event){
       if(event.source!==frame.contentWindow||!event.data||event.data.type!=="dataku-app-action"||event.data.requestId!==requestId)return;
       let origin;
@@ -862,15 +1015,15 @@ function postAppScriptAction(action,payload){
       else reject(new Error((event.data.response&&event.data.response.message)||"Permintaan gagal disimpan."));
     }
     window.addEventListener("message",onMessage);
-    timer=setTimeout(()=>{cleanup();reject(new Error("Permintaan melewati batas waktu. Periksa deployment Apps Script dan izin Google Drive."));},90000);
+    timer=setTimeout(()=>{cleanup();reject(new Error("Unggahan melewati 60 detik. Periksa koneksi dan izin folder Google Drive."));},60000);
     document.body.appendChild(frame);document.body.appendChild(form);form.submit();
   });
 }
 function submitLetterWithUpload(payload,file){
-  return fileToBase64(file).then(base64=>postAppScriptAction("saveletterwithupload",{...payload,file:{name:file.name,type:file.type,base64}}));
+  return postAppScriptAction("saveletterwithupload",payload,$(payload.type+"FileUpload"));
 }
 function submitPortalImage(file){
-  return fileToBase64(file).then(base64=>postAppScriptAction("updateportalimage",{file:{name:file.name,type:file.type,base64}}));
+  return postAppScriptAction("updateportalimage",{},$("portalImageFile"));
 }
 function setPortalImage(url){
   [ $("loginBackgroundImage"), $("portalImagePreview") ].forEach(image=>{
@@ -1037,8 +1190,9 @@ document.addEventListener("keydown",(e)=>{if(e.key==="Escape"){closeForm();close
 $("loginForm").addEventListener("submit",loginAdmin);
 $("loginAdminBtn").addEventListener("click",openAdminLogin);
 $("publicLoginBtn").addEventListener("click",openAdminLogin);
-$("landingAdminLogin").addEventListener("click",openAdminLogin);
 $("portalImageSaveBtn").addEventListener("click",savePortalImage);
+$("informationForm").addEventListener("submit",saveInformation);
+$("informationResetBtn").addEventListener("click",resetInformationForm);
 $("publicHomeBtn").addEventListener("click",()=>{document.body.classList.remove("locked");showView("beranda");});
 $("logoutBtn").addEventListener("click",logoutAdmin);
 $("logoutBtnPanel").addEventListener("click",logoutAdmin);
@@ -1048,7 +1202,7 @@ $("togglePasswordBtn").addEventListener("click",()=>{
   $("togglePasswordBtn").setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");input.focus();
 });
 document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",(e)=>{e.preventDefault();showView(a.dataset.view||"dashboard",a.dataset.scroll||"");}));
-initTheme();initLetters();updateConnectionUI();updateAdminUI();showView(isAdminLoggedIn()?"dashboard":"beranda");if(isAdminLoggedIn())loadData(false);else loadLetters();loadPortalImage();
+initTheme();initLetters();updateConnectionUI();updateAdminUI();showView(isAdminLoggedIn()?"informasi":"beranda");if(isAdminLoggedIn())loadData(false);else loadLetters();loadInformation();loadPortalImage();
 </script>
 </body>
 </html>

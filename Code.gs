@@ -23,6 +23,7 @@ const MAX_IMPORT_PER_REQUEST = 100;
 const MAX_LETTER_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_PORTAL_IMAGE_BYTES = 2 * 1024 * 1024;
 const DRIVE_FOLDER_ID = '1Gtr5bdmm9iILq6aek7SeWs217F9Lxgrr';
+const INFO_HEADERS = ['ID', 'Waktu Dibuat', 'Waktu Diubah', 'Judul', 'Isi', 'Gambar', 'Tautan', 'Status'];
 const LETTER_HEADERS = ['ID', 'Waktu Dibuat', 'Waktu Diubah', 'Nomor Surat', 'Tanggal Surat', 'Tanggal Terima/Kirim', 'Pengirim/Penerima', 'Perihal', 'Kategori', 'Status', 'Disposisi', 'Keterangan', 'Link File'];
 const LETTER_SHEETS = {
   masuk: { name: 'SuratMasuk', statuses: ['Baru', 'Diproses', 'Selesai', 'Arsip'] },
@@ -45,15 +46,18 @@ function setupSpreadsheet() {
   const sheet = getSheet_();
   const masuk = getLetterSheet_('masuk');
   const keluar = getLetterSheet_('keluar');
+  const informasi = getInformationSheet_();
   const driveName = getUploadFolder_().getName();
-  return 'Sheet "' + sheet.getName() + '", "' + masuk.getName() + '", dan "' + keluar.getName() +
-    '" siap digunakan. Akses Google Drive "' + driveName + '" juga sudah diotorisasi.';
+  return 'Sheet "' + sheet.getName() + '", "' + masuk.getName() + '", "' + keluar.getName() +
+    '", dan "' + informasi.getName() + '" siap digunakan. Akses Google Drive "' + driveName +
+    '" juga sudah diotorisasi.';
 }
 
 function handleRequest_(e) {
   const params = (e && e.parameter) || {};
   const callback = sanitizeCallback_(params.callback);
   const action = String(params.action || 'list').toLowerCase();
+  const uploadedFile = getUploadedFile_(e);
 
   try {
     assertToken_(params, e);
@@ -91,15 +95,26 @@ function handleRequest_(e) {
       case 'deleteletter':
         result = { ok: true, data: deleteLetter_(payload), message: 'Surat berhasil dihapus.' };
         break;
+      case 'listinformation':
+        result = { ok: true, data: listInformation_(payload.publicOnly) };
+        break;
+      case 'createinformation':
+        result = { ok: true, data: createInformation_(payload), message: 'Informasi berhasil ditambahkan.' };
+        break;
+      case 'updateinformation':
+        result = { ok: true, data: updateInformation_(payload), message: 'Informasi berhasil diperbarui.' };
+        break;
+      case 'deleteinformation':
+        result = { ok: true, data: deleteInformation_(payload), message: 'Informasi berhasil dihapus.' };
+        break;
       case 'saveletterwithupload':
-        result = saveLetterWithUpload_(payload);
+        result = saveLetterWithUpload_(payload, uploadedFile);
         break;
       case 'getportalimage':
         result = { ok: true, data: { url: getPortalImage_() } };
         break;
       case 'updateportalimage':
-        if (!API_TOKEN) throw new Error('Atur API_TOKEN yang sama di Code.gs dan index.html sebelum mengganti gambar.');
-        result = updatePortalImage_(payload);
+        result = updatePortalImage_(payload, uploadedFile);
         break;
       case 'ping':
         result = { ok: true, data: { status: 'online', sheets: [SHEET_NAME, LETTER_SHEETS.masuk.name, LETTER_SHEETS.keluar.name] } };
@@ -123,6 +138,13 @@ function isPostMessageAction_(action) {
   return action === 'saveletterwithupload' || action === 'updateportalimage';
 }
 
+function getUploadedFile_(e) {
+  if (!e || !e.files) return null;
+  const file = e.files.file;
+  if (!file) return null;
+  return Array.isArray(file) ? file[0] : file;
+}
+
 function getPortalImage_() {
   return PropertiesService.getScriptProperties().getProperty('PORTAL_IMAGE_URL') || '';
 }
@@ -139,28 +161,20 @@ function createUploadFile_(blob) {
   return getUploadFolder_().createFile(blob);
 }
 
-function updatePortalImage_(payload) {
-  const upload = payload.file || {};
-  const mimeType = String(upload.type || '').toLowerCase();
+function updatePortalImage_(payload, uploadedFile) {
+  if (!uploadedFile) throw new Error('Pilih gambar untuk diunggah.');
+  const mimeType = String(uploadedFile.getContentType() || '').toLowerCase();
   const supportedTypes = ['image/png', 'image/jpeg', 'image/webp'];
   if (supportedTypes.indexOf(mimeType) === -1) {
     throw new Error('Format gambar harus PNG, JPG, atau WebP.');
   }
 
-  const base64 = String(upload.base64 || '');
-  if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
-    throw new Error('Data gambar tidak valid.');
-  }
-  if (base64.length > Math.ceil(MAX_PORTAL_IMAGE_BYTES / 3) * 4) {
-    throw new Error('Ukuran gambar maksimal 2 MB.');
-  }
-
-  const bytes = Utilities.base64Decode(base64);
+  const bytes = uploadedFile.getBytes();
   if (bytes.length > MAX_PORTAL_IMAGE_BYTES) throw new Error('Ukuran gambar maksimal 2 MB.');
   if (!bytes.length || !matchesImageType_(bytes, mimeType)) throw new Error('Format atau isi gambar tidak valid.');
 
-  const fileName = cleanText_(upload.name, 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'gambar-beranda';
-  const file = createUploadFile_(Utilities.newBlob(bytes, mimeType, fileName));
+  const fileName = cleanText_(uploadedFile.getName(), 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'gambar-beranda';
+  const file = createUploadFile_(uploadedFile.setName(fileName).setContentType(mimeType));
   try {
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     const url = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(file.getId());
@@ -196,27 +210,19 @@ function matchesImageType_(bytes, mimeType) {
   return false;
 }
 
-function saveLetterWithUpload_(payload) {
+function saveLetterWithUpload_(payload, uploadedFile) {
   const type = String(payload.type || '').toLowerCase();
   validateLetter_(type, payload);
-  const upload = payload.file || {};
-  const base64 = String(upload.base64 || '');
-  if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
-    throw new Error('Data file unggahan tidak valid.');
-  }
-  if (base64.length > Math.ceil(MAX_LETTER_FILE_BYTES / 3) * 4) {
-    throw new Error('Ukuran file maksimal 2 MB.');
-  }
-
-  const bytes = Utilities.base64Decode(base64);
+  if (!uploadedFile) throw new Error('Pilih file surat untuk diunggah.');
+  const bytes = uploadedFile.getBytes();
   if (!bytes.length || bytes.length > MAX_LETTER_FILE_BYTES) {
     throw new Error('Ukuran file maksimal 2 MB.');
   }
 
-  const fileName = cleanText_(upload.name, 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'file-surat';
-  const suppliedMimeType = String(upload.type || '');
+  const fileName = cleanText_(uploadedFile.getName(), 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'file-surat';
+  const suppliedMimeType = String(uploadedFile.getContentType() || '');
   const mimeType = /^[\w.+-]+\/[\w.+-]+$/.test(suppliedMimeType) ? suppliedMimeType : 'application/octet-stream';
-  const file = createUploadFile_(Utilities.newBlob(bytes, mimeType, fileName));
+  const file = createUploadFile_(uploadedFile.setName(fileName).setContentType(mimeType));
 
   try {
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -343,6 +349,96 @@ function letterConfig_(type) {
 
 function getLetterSheet_(type) {
   return getOrCreateSheet_(letterConfig_(type).name, LETTER_HEADERS);
+}
+
+function getInformationSheet_() {
+  return getOrCreateSheet_('Informasi', INFO_HEADERS);
+}
+
+function listInformation_(publicOnly) {
+  const sheet = getInformationSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  const records = sheet.getRange(2, 1, lastRow - 1, INFO_HEADERS.length).getValues()
+    .filter(function(row) { return String(row[0] || '').trim() !== ''; })
+    .map(informationRowToRecord_);
+  return publicOnly ? records.filter(function(record) { return record.status === 'Tampil'; }) : records;
+}
+
+function createInformation_(payload) {
+  const clean = validateInformation_(payload);
+  const now = new Date().toISOString();
+  const record = Object.assign({ id: Utilities.getUuid(), createdAt: now, updatedAt: now }, clean);
+  return withLock_(function() {
+    getInformationSheet_().appendRow(informationRecordToRow_(record));
+    return record;
+  });
+}
+
+function updateInformation_(payload) {
+  const id = String(payload.id || '').trim();
+  if (!id) throw new Error('ID informasi wajib diisi untuk update.');
+  const clean = validateInformation_(payload);
+  return withLock_(function() {
+    const sheet = getInformationSheet_();
+    const rowNumber = findRowById_(sheet, id);
+    if (!rowNumber) throw new Error('Informasi dengan ID tersebut tidak ditemukan.');
+    const oldRecord = informationRowToRecord_(sheet.getRange(rowNumber, 1, 1, INFO_HEADERS.length).getValues()[0]);
+    const record = Object.assign({}, clean, {
+      id: id,
+      createdAt: oldRecord.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    sheet.getRange(rowNumber, 1, 1, INFO_HEADERS.length).setValues([informationRecordToRow_(record)]);
+    return record;
+  });
+}
+
+function deleteInformation_(payload) {
+  const id = String(payload.id || '').trim();
+  if (!id) throw new Error('ID informasi wajib diisi untuk delete.');
+  return withLock_(function() {
+    const sheet = getInformationSheet_();
+    const rowNumber = findRowById_(sheet, id);
+    if (!rowNumber) throw new Error('Informasi dengan ID tersebut tidak ditemukan.');
+    sheet.deleteRow(rowNumber);
+    return { id: id, deleted: true };
+  });
+}
+
+function validateInformation_(payload) {
+  const record = {
+    judul: cleanText_(payload.judul, 160),
+    isi: cleanText_(payload.isi, 1000),
+    gambar: cleanText_(payload.gambar, 1000),
+    tautan: cleanText_(payload.tautan, 1000),
+    status: cleanText_(payload.status || 'Tampil', 30)
+  };
+  if (record.judul.length < 2) throw new Error('Judul informasi wajib diisi.');
+  if (record.isi.length < 2) throw new Error('Isi informasi wajib diisi.');
+  if (record.gambar && !/^https?:\/\//i.test(record.gambar)) throw new Error('Link gambar harus diawali http:// atau https://.');
+  if (record.tautan && !/^https?:\/\//i.test(record.tautan)) throw new Error('Tautan informasi harus diawali http:// atau https://.');
+  if (['Tampil', 'Sembunyikan'].indexOf(record.status) === -1) {
+    throw new Error('Status informasi harus Tampil atau Sembunyikan.');
+  }
+  return record;
+}
+
+function informationRowToRecord_(row) {
+  return {
+    id: String(row[0] || ''),
+    createdAt: dateToIso_(row[1]),
+    updatedAt: dateToIso_(row[2]),
+    judul: String(row[3] || ''),
+    isi: String(row[4] || ''),
+    gambar: String(row[5] || ''),
+    tautan: String(row[6] || ''),
+    status: String(row[7] || 'Tampil')
+  };
+}
+
+function informationRecordToRow_(record) {
+  return [record.id, record.createdAt, record.updatedAt, record.judul, record.isi, record.gambar, record.tautan, record.status];
 }
 
 function listLetters_(type) {
