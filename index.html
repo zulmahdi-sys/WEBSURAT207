@@ -114,8 +114,10 @@ body.locked .login-screen{display:flex}
 .login-visual{flex:1.1;display:flex;flex-direction:column;justify-content:center;padding:56px;color:#e6f4f1;background:radial-gradient(700px 420px at 85% 0%,rgba(37,99,235,.5),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(20,184,166,.45),transparent 60%),linear-gradient(150deg,#0b1f2a,#0d2b33 60%,#0a2530);position:relative;overflow:hidden}
 .login-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(5,18,28,.86),rgba(5,18,28,.48));z-index:1}
 .login-visual:after{content:"";position:absolute;width:420px;height:420px;border:64px solid rgba(255,255,255,.06);border-radius:50%;right:-160px;bottom:-180px;z-index:1}
-.login-background-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.login-visual>*:not(.login-background-image){position:relative;z-index:2}
+.login-banner-container{position:absolute;inset:0;z-index:0}
+.login-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.login-banner-image.active{opacity:1}
+.login-visual>*:not(.login-banner-container){position:relative;z-index:2}
 .login-visual .logo{width:64px;height:64px;border-radius:18px;font-size:1.3rem;margin-bottom:26px}
 .login-visual h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.05;letter-spacing:-.04em;margin:0 0 14px;color:#fff;max-width:520px}
 .login-visual p{color:#a9cdc6;line-height:1.7;max-width:480px;margin:0}
@@ -131,10 +133,11 @@ body.locked .login-screen{display:flex}
 .login-note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--muted);font-size:.83rem;line-height:1.5;margin-top:16px}
 .login-public-btn{width:100%;margin-top:10px}
 .portal-image-layout{display:grid;grid-template-columns:minmax(160px,260px) 1fr;align-items:center;gap:22px}
-.portal-image-preview{width:100%;height:170px;object-fit:cover;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.portal-image-preview-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.portal-image-preview{width:100%;height:92px;object-fit:cover;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
 .portal-image-controls{display:grid;gap:10px}
 .portal-image-controls p,.portal-image-controls small{margin:0;color:var(--muted);line-height:1.5}
-@media(max-width:680px){.portal-image-layout{grid-template-columns:1fr}.portal-image-preview{height:190px}}
+@media(max-width:680px){.portal-image-layout{grid-template-columns:1fr}.portal-image-preview{height:120px}}
 .public-header{position:sticky;top:0;z-index:35;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px max(24px,calc((100vw - 1160px)/2));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px)}
 body.admin-session .public-header{display:none}
 body.locked .public-header{visibility:hidden}
@@ -266,7 +269,7 @@ body.locked .public-footer{visibility:hidden}
 </head>
 <body>
 <section class="login-screen" id="loginScreen" aria-labelledby="loginTitle">
-<div class="login-visual" aria-hidden="true"><img id="loginBackgroundImage" class="login-background-image" alt="" hidden><div class="logo">DK</div><h2>Data rapi, kerja lebih cepat.</h2><p>Dashboard admin DataKu untuk mengelola data umum, surat masuk, surat keluar, arsip, dan laporan yang tersimpan di Google Spreadsheet melalui Apps Script.</p></div>
+<div class="login-visual" aria-hidden="true"><div id="loginBackgroundImage" class="login-banner-container"></div><div class="logo">DK</div><h2>Data rapi, kerja lebih cepat.</h2><p>Dashboard admin DataKu untuk mengelola data umum, surat masuk, surat keluar, arsip, dan laporan yang tersimpan di Google Spreadsheet melalui Apps Script.</p></div>
 <div class="login-side">
 <form class="login-card" id="loginForm" novalidate>
 <div class="login-logo" aria-hidden="true">DK</div>
@@ -289,13 +292,11 @@ body.locked .public-footer{visibility:hidden}
 <div class="side-label">Menu</div>
 <nav class="side-nav" aria-label="Menu dashboard admin">
 <a href="#beranda" data-view="beranda" class="active"><span class="side-ico" aria-hidden="true">⌂</span>Beranda Publik</a>
-<a href="#arsip-masuk" data-view="arsip-masuk"><span class="side-ico" aria-hidden="true">⇩</span>Arsip &amp; Cari Masuk</a>
-<a href="#arsip-keluar" data-view="arsip-keluar"><span class="side-ico" aria-hidden="true">⇪</span>Arsip &amp; Cari Keluar</a>
-<a href="#informasi" data-view="informasi" class="admin-only"><span class="side-ico" aria-hidden="true">✎</span>Input Informasi</a>
 <a href="#surat-masuk" data-view="surat-masuk" class="admin-only"><span class="side-ico" aria-hidden="true">⇩</span>Kelola Surat Masuk</a>
 <a href="#surat-keluar" data-view="surat-keluar" class="admin-only"><span class="side-ico" aria-hidden="true">⇪</span>Kelola Surat Keluar</a>
+<a href="#informasi" data-view="informasi" class="admin-only"><span class="side-ico" aria-hidden="true">✎</span>Input Informasi</a>
 <a href="#laporan" data-view="laporan" class="admin-only"><span class="side-ico" aria-hidden="true">▧</span>Laporan</a>
-<a href="#koneksi" data-view="dashboard" data-scroll="koneksi" class="admin-only"><span class="side-ico" aria-hidden="true">⇄</span>Koneksi</a>
+<a href="#arsip-masuk" data-view="arsip-masuk"><span class="side-ico" aria-hidden="true">⇩</span>Arsip &amp; Cari Masuk</a>
 </nav>
 <div class="side-foot"><strong>Frontend Vercel</strong><span>Backend Google Apps Script + Spreadsheet. Sheet Data, SuratMasuk, dan SuratKeluar.</span></div>
 </aside>
@@ -345,9 +346,7 @@ body.locked .public-footer{visibility:hidden}
 <h2>Kelola data umum dengan rapi, dari perangkat apa pun.</h2>
 <p>Tambah, ubah, hapus, cari, filter, urutkan, impor, dan ekspor data. Saat URL Apps Script dipasang, seluruh perubahan tersimpan ke Google Spreadsheet.</p>
 <div class="hero-actions"><button class="btn primary" id="addBtnTop" type="button">+ Tambah Data</button><button class="btn" id="refreshBtnTop" type="button">↻ Muat Ulang</button></div></div>
-<aside class="panel connection" id="koneksi"><h3>Status koneksi</h3><p id="connectionDetail">URL Apps Script belum dipasang. Aplikasi berjalan dalam mode demo dan data tersimpan di browser ini.</p>
-<div class="config-box">APPS_SCRIPT_URL<br><span id="configPreview">belum diisi</span></div><p>Petunjuk pemasangan ada di file <strong>README.md</strong>.</p>
-<div class="admin-box"><div><strong>Admin aktif</strong><span id="adminSessionInfo">Sesi login tersimpan di browser ini.</span></div><button class="btn small" id="logoutBtnPanel" type="button">Logout Admin</button></div></aside>
+<aside class="panel connection"><div class="admin-box"><div><strong>Admin aktif</strong><span id="adminSessionInfo">Sesi login tersimpan di browser ini.</span></div><button class="btn small" id="logoutBtnPanel" type="button">Logout Admin</button></div></aside>
 </section>
 <section class="stats" id="statistik" aria-label="Statistik data">
 <div class="stat"><div class="stat-ico" aria-hidden="true">▦</div><span>Total data</span><strong id="statTotal">0</strong><small>seluruh baris</small></div>
@@ -356,9 +355,9 @@ body.locked .public-footer{visibility:hidden}
 <div class="stat"><div class="stat-ico" aria-hidden="true">Σ</div><span>Total jumlah</span><strong id="statAmount">0</strong><small>akumulasi kolom jumlah</small></div>
 </section>
 <section class="panel admin-only" id="portalImageSettings">
-<div class="panel-head"><div><h3>Gambar halaman login</h3><p>Ganti gambar latar yang terlihat di sisi kiri halaman login admin.</p></div></div>
-<div class="portal-image-layout"><img id="portalImagePreview" class="portal-image-preview" alt="Pratinjau gambar halaman login" hidden>
-<div class="portal-image-controls"><label for="portalImageFile">Pilih gambar baru</label><input id="portalImageFile" type="file" accept="image/png,image/jpeg,image/webp"><small>Format PNG, JPG, atau WebP; ukuran maksimal 2 MB. Gambar disimpan di Google Drive dan ditampilkan pada halaman publik.</small><button class="btn primary" id="portalImageSaveBtn" type="button">Perbarui gambar</button></div></div>
+<div class="panel-head"><div><h3>Banner halaman login</h3><p>Pilih beberapa gambar untuk ditampilkan bergantian di sisi kiri halaman login.</p></div></div>
+<div class="portal-image-layout"><div id="portalImagePreviewList" class="portal-image-preview-list"></div>
+<div class="portal-image-controls"><label for="portalImageFile">Pilih beberapa gambar</label><input id="portalImageFile" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Format PNG, JPG, atau WebP; maksimal 2 MB per gambar. Semua gambar disimpan ke Google Drive dan ditampilkan sebagai banner bergantian.</small><button class="btn primary" id="portalImageSaveBtn" type="button">Unggah &amp; perbarui banner</button></div></div>
 </section>
 <section class="panel" id="dataPanel">
 <div class="panel-head"><div><h3>Daftar Data</h3><p id="resultInfo">Memuat data…</p></div><button class="btn primary" id="addBtn" type="button">+ Tambah Data</button></div>
@@ -528,6 +527,8 @@ let letterDeleteCandidate = null;
 let information = [];
 let informationDeleteCandidate = null;
 let busy = false;
+let portalBannerTimer = null;
+let portalBannerIndex = 0;
 
 const seedData = [
   {id:"demo-1",createdAt:new Date(Date.now()-86400000*4).toISOString(),updatedAt:new Date(Date.now()-3600000*5).toISOString(),name:"Contoh inventaris laptop",category:"Inventaris",status:"Aktif",amount:12,note:"Data contoh mode demo. Hapus atau ubah sesuai kebutuhan."},
@@ -588,12 +589,6 @@ function logoutAdmin(){
   allData=[];filteredData=[];applyFilters();letters={masuk:letters.masuk.map(publicLetterRecord),keluar:letters.keluar.map(publicLetterRecord)};
   updateAdminUI();showView("beranda");["masuk","keluar"].forEach(type=>{renderLetters(type);renderArchive(type);});renderReport();loadLetters();loadInformation();
   toast("Anda sudah logout. Portal publik tetap dapat diakses.");
-}
-function updateConnectionUI(){
-  $("connectionDot").classList.toggle("online",isOnlineMode);
-  $("connectionText").textContent=isOnlineMode?"Terhubung Spreadsheet":"Mode demo lokal";
-  $("connectionDetail").textContent=isOnlineMode?"Frontend terhubung ke Google Spreadsheet melalui Apps Script. Perubahan data disimpan ke sheet Data.":"URL Apps Script belum dipasang. Aplikasi berjalan dalam mode demo dan data tersimpan di browser ini.";
-  $("configPreview").textContent=isOnlineMode?APPS_SCRIPT_URL:"belum diisi — masih placeholder";
 }
 function loadDemo(){try{const raw=localStorage.getItem(DEMO_KEY);if(raw)return JSON.parse(raw).map(normalizeRecord);}catch(e){}localStorage.setItem(DEMO_KEY,JSON.stringify(seedData));return seedData.map(normalizeRecord);}
 function saveDemo(){localStorage.setItem(DEMO_KEY,JSON.stringify(allData));}
@@ -1006,7 +1001,7 @@ function postAppScriptAction(action,payload,fileInput=null){
       }
     }
     function onMessage(event){
-      if(event.source!==frame.contentWindow||!event.data||event.data.type!=="dataku-app-action"||event.data.requestId!==requestId)return;
+      if(!event.data||event.data.type!=="dataku-app-action"||event.data.requestId!==requestId)return;
       let origin;
       try{origin=new URL(event.origin).hostname.toLowerCase();}catch(e){return;}
       if(origin!=="script.google.com"&&!origin.endsWith(".googleusercontent.com"))return;
@@ -1022,33 +1017,47 @@ function postAppScriptAction(action,payload,fileInput=null){
 function submitLetterWithUpload(payload,file){
   return postAppScriptAction("saveletterwithupload",payload,$(payload.type+"FileUpload"));
 }
-function submitPortalImage(file){
+function submitPortalImages(){
   return postAppScriptAction("updateportalimage",{},$("portalImageFile"));
 }
-function setPortalImage(url){
-  [ $("loginBackgroundImage"), $("portalImagePreview") ].forEach(image=>{
-    if(url){image.src=url;image.hidden=false;}
-    else{image.removeAttribute("src");image.hidden=true;}
-  });
+function setPortalImages(urls){
+  const cleanUrls=(Array.isArray(urls)?urls:[]).filter(url=>/^https?:\/\//i.test(String(url))).map(String);
+  clearInterval(portalBannerTimer);portalBannerTimer=null;portalBannerIndex=0;
+  $("loginBackgroundImage").innerHTML=cleanUrls.map((url,index)=>`<img class="login-banner-image ${index===0?"active":""}" src="${escapeHtml(url)}" alt="">`).join("");
+  $("portalImagePreviewList").innerHTML=cleanUrls.map(url=>`<img class="portal-image-preview" src="${escapeHtml(url)}" alt="Pratinjau banner">`).join("");
+  if(cleanUrls.length>1){
+    portalBannerTimer=setInterval(()=>{
+      const images=$("loginBackgroundImage").querySelectorAll(".login-banner-image");
+      if(!images.length)return;
+      images[portalBannerIndex].classList.remove("active");
+      portalBannerIndex=(portalBannerIndex+1)%images.length;
+      images[portalBannerIndex].classList.add("active");
+    },6000);
+  }
 }
 async function loadPortalImage(){
   if(!isOnlineMode)return;
-  try{const response=await apiRequest("getPortalImage");setPortalImage(response.data&&response.data.url||"");}
+  try{
+    const response=await apiRequest("getPortalImage");
+    const data=response.data||{};
+    setPortalImages(Array.isArray(data.urls)?data.urls:(data.url?[data.url]:[]));
+  }
   catch(err){toast("Gambar halaman login belum dapat dimuat: "+err.message,"error-toast");}
 }
 async function savePortalImage(){
   if(!requireAdmin("mengubah gambar halaman login"))return;
-  const file=$("portalImageFile").files[0];
-  if(!file){toast("Pilih gambar terlebih dahulu.","error-toast");return;}
+  const files=[...$("portalImageFile").files];
+  if(!files.length){toast("Pilih satu atau beberapa gambar terlebih dahulu.","error-toast");return;}
   if(!isOnlineMode){toast("Unggah gambar memerlukan koneksi Apps Script yang aktif.","error-toast");return;}
-  if(file.size>MAX_FILE_BYTES){toast("Ukuran gambar maksimal 2 MB.","error-toast");return;}
-  if(["image/png","image/jpeg","image/webp"].indexOf(file.type.toLowerCase())===-1){toast("Format gambar harus PNG, JPG, atau WebP.","error-toast");return;}
+  if(files.some(file=>file.size>MAX_FILE_BYTES)){toast("Setiap gambar maksimal 2 MB.","error-toast");return;}
+  if(files.some(file=>["image/png","image/jpeg","image/webp"].indexOf(file.type.toLowerCase())===-1)){toast("Format gambar harus PNG, JPG, atau WebP.","error-toast");return;}
   const button=$("portalImageSaveBtn");button.disabled=true;
   try{
-    const response=await submitPortalImage(file);
-    setPortalImage(response.data&&response.data.url||"");
+    const response=await submitPortalImages();
+    const data=response.data||{};
+    setPortalImages(Array.isArray(data.urls)?data.urls:(data.url?[data.url]:[]));
     $("portalImageFile").value="";
-    toast(response.message||"Gambar halaman login berhasil diperbarui.","success-toast");
+    toast(response.message||"Banner halaman login berhasil diperbarui.","success-toast");
   }catch(err){toast(err.message,"error-toast");}
   finally{button.disabled=false;}
 }
@@ -1202,7 +1211,7 @@ $("togglePasswordBtn").addEventListener("click",()=>{
   $("togglePasswordBtn").setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");input.focus();
 });
 document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",(e)=>{e.preventDefault();showView(a.dataset.view||"dashboard",a.dataset.scroll||"");}));
-initTheme();initLetters();updateConnectionUI();updateAdminUI();showView(isAdminLoggedIn()?"informasi":"beranda");if(isAdminLoggedIn())loadData(false);else loadLetters();loadInformation();loadPortalImage();
+initTheme();initLetters();updateAdminUI();showView(isAdminLoggedIn()?"informasi":"beranda");if(isAdminLoggedIn())loadData(false);else loadLetters();loadInformation();loadPortalImage();
 </script>
 </body>
 </html>

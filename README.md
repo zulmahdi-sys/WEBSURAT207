@@ -20,7 +20,7 @@ Desainnya profesional dan responsif untuk Android, iOS, tablet, laptop, dan PC. 
 - Beranda publik menampilkan informasi aktif yang dikelola admin melalui menu **Input Informasi**.
 - Pengunjung publik hanya melihat nomor, tanggal, kategori, dan status surat. Login admin diperlukan untuk melihat serta mengelola rincian surat.
 - Menu admin **Input Informasi** menggantikan Dashboard Admin lama. Informasi yang disimpan admin tampil pada Beranda Publik.
-- Admin dapat mengganti gambar latar halaman login dari Dashboard Admin; gambar PNG/JPG/WebP maksimal 2 MB disimpan di folder Google Drive yang ditentukan.
+- Admin dapat mengunggah beberapa banner PNG/JPG/WebP maksimal 2 MB per gambar; banner disimpan di folder Google Drive yang ditentukan dan bergantian di sisi kiri halaman login.
 - Password awal admin: `1122`.
 - Sesi login tersimpan di browser sampai admin menekan **Logout**.
 - Status **Admin login** tampil di bagian atas dashboard, lengkap dengan tombol logout di topbar dan panel status koneksi.
@@ -105,7 +105,7 @@ Backend otomatis membuat sheet **SuratMasuk** dan **SuratKeluar** dengan header 
 
 File yang diunggah langsung dikirim sebagai multipart tanpa konversi Base64, lalu disimpan ke folder Google Drive `1Gtr5bdmm9iILq6aek7SeWs217F9Lxgrr` milik akun yang menjalankan Apps Script. Akun Apps Script harus memiliki akses editor atau akses yang cukup pada folder tersebut. Link berbagi dibuat dengan akses **siapa pun yang memiliki link dapat melihat**; jangan unggah surat rahasia atau data pribadi. Unggahan langsung hanya tersedia setelah `APPS_SCRIPT_URL` tersambung, dan batas 2 MB per file divalidasi di frontend serta backend. Pengguna juga tetap dapat memasukkan tautan file yang sudah ada.
 
-Gambar latar halaman login dapat diganti admin dari panel **Gambar halaman login** pada Dashboard Admin. Format yang didukung PNG, JPG, dan WebP, maksimal 2 MB. Gambar dikirim langsung sebagai multipart, disimpan ke folder Drive yang sama dengan file surat, dan diberi akses siapa pun yang memiliki link agar dapat ditampilkan di halaman publik.
+Banner halaman login dapat diunggah admin dari panel **Banner halaman login** pada Dashboard Admin. Pilih beberapa gambar PNG, JPG, atau WebP, maksimal 2 MB per gambar. Gambar dikirim langsung sebagai multipart, disimpan ke folder Drive yang sama dengan file surat, dan diberi akses siapa pun yang memiliki link. Banner ditampilkan bergantian di sisi kiri halaman login.
 
 Jangan mengubah nama sheet dan urutan header setelah aplikasi dipakai. Bila backend lama sudah terdeploy, tempel `Code.gs` terbaru lalu buat **New version** pada deployment Apps Script agar action surat aktif; URL `/exec` biasanya tetap sama. Jalankan `setupSpreadsheet` sekali bila ingin ketiga sheet dibuat sebelum website dibuka.
 

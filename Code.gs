@@ -57,7 +57,7 @@ function handleRequest_(e) {
   const params = (e && e.parameter) || {};
   const callback = sanitizeCallback_(params.callback);
   const action = String(params.action || 'list').toLowerCase();
-  const uploadedFile = getUploadedFile_(e);
+  const uploadedFiles = getUploadedFiles_(e);
 
   try {
     assertToken_(params, e);
@@ -108,13 +108,13 @@ function handleRequest_(e) {
         result = { ok: true, data: deleteInformation_(payload), message: 'Informasi berhasil dihapus.' };
         break;
       case 'saveletterwithupload':
-        result = saveLetterWithUpload_(payload, uploadedFile);
+        result = saveLetterWithUpload_(payload, uploadedFiles[0]);
         break;
       case 'getportalimage':
-        result = { ok: true, data: { url: getPortalImage_() } };
+        result = { ok: true, data: getPortalImage_() };
         break;
       case 'updateportalimage':
-        result = updatePortalImage_(payload, uploadedFile);
+        result = updatePortalImage_(payload, uploadedFiles);
         break;
       case 'ping':
         result = { ok: true, data: { status: 'online', sheets: [SHEET_NAME, LETTER_SHEETS.masuk.name, LETTER_SHEETS.keluar.name] } };
@@ -138,15 +138,37 @@ function isPostMessageAction_(action) {
   return action === 'saveletterwithupload' || action === 'updateportalimage';
 }
 
+function getUploadedFiles_(e) {
+  if (!e) return [];
+  let files = e.files && e.files.file;
+  if (!files && e.parameter) files = e.parameter.file;
+  if (!files && e.parameters) files = e.parameters.file;
+  if (!files) return [];
+  return Array.isArray(files) ? files : [files];
+}
+
 function getUploadedFile_(e) {
-  if (!e || !e.files) return null;
-  const file = e.files.file;
-  if (!file) return null;
-  return Array.isArray(file) ? file[0] : file;
+  const files = getUploadedFiles_(e);
+  return files.length ? files[0] : null;
 }
 
 function getPortalImage_() {
-  return PropertiesService.getScriptProperties().getProperty('PORTAL_IMAGE_URL') || '';
+  const properties = PropertiesService.getScriptProperties();
+  const savedUrls = properties.getProperty('PORTAL_IMAGE_URLS') || '';
+  let urls = [];
+  if (savedUrls) {
+    try {
+      urls = JSON.parse(savedUrls);
+    } catch (err) {
+      urls = [];
+    }
+    if (!Array.isArray(urls)) urls = [];
+  }
+  if (!urls.length) {
+    const legacyUrl = properties.getProperty('PORTAL_IMAGE_URL') || '';
+    if (legacyUrl) urls = [legacyUrl];
+  }
+  return { url: urls[0] || '', urls: urls };
 }
 
 function getUploadFolder_() {
@@ -161,36 +183,36 @@ function createUploadFile_(blob) {
   return getUploadFolder_().createFile(blob);
 }
 
-function updatePortalImage_(payload, uploadedFile) {
-  if (!uploadedFile) throw new Error('Pilih gambar untuk diunggah.');
-  const mimeType = String(uploadedFile.getContentType() || '').toLowerCase();
-  const supportedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-  if (supportedTypes.indexOf(mimeType) === -1) {
-    throw new Error('Format gambar harus PNG, JPG, atau WebP.');
-  }
-
-  const bytes = uploadedFile.getBytes();
-  if (bytes.length > MAX_PORTAL_IMAGE_BYTES) throw new Error('Ukuran gambar maksimal 2 MB.');
-  if (!bytes.length || !matchesImageType_(bytes, mimeType)) throw new Error('Format atau isi gambar tidak valid.');
-
-  const fileName = cleanText_(uploadedFile.getName(), 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'gambar-beranda';
-  const file = createUploadFile_(uploadedFile.setName(fileName).setContentType(mimeType));
+function updatePortalImage_(payload, uploadedFiles) {
+  const files = Array.isArray(uploadedFiles) ? uploadedFiles : (uploadedFiles ? [uploadedFiles] : []);
+  if (!files.length) throw new Error('Pilih satu atau beberapa gambar untuk diunggah.');
+  const createdFiles = [];
+  const urls = [];
   try {
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    const url = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(file.getId());
-    PropertiesService.getScriptProperties().setProperties({
-      PORTAL_IMAGE_FILE_ID: file.getId(),
-      PORTAL_IMAGE_URL: url
+    files.forEach(function(uploadedFile) {
+      const mimeType = String(uploadedFile.getContentType() || '').toLowerCase();
+      const supportedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+      if (supportedTypes.indexOf(mimeType) === -1) {
+        throw new Error('Format gambar harus PNG, JPG, atau WebP.');
+      }
+      const bytes = uploadedFile.getBytes();
+      if (bytes.length > MAX_PORTAL_IMAGE_BYTES) throw new Error('Ukuran gambar maksimal 2 MB.');
+      if (!bytes.length || !matchesImageType_(bytes, mimeType)) throw new Error('Format atau isi gambar tidak valid.');
+      const fileName = cleanText_(uploadedFile.getName(), 180).replace(/[\\/:*?"<>|#%]/g, '_') || 'gambar-beranda';
+      const file = createUploadFile_(uploadedFile.setName(fileName).setContentType(mimeType));
+      createdFiles.push(file);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      urls.push('https://drive.google.com/uc?export=view&id=' + encodeURIComponent(file.getId()));
     });
-    return { ok: true, data: { url: url }, message: 'Gambar halaman login berhasil diperbarui.' };
+    PropertiesService.getScriptProperties().setProperties({
+      PORTAL_IMAGE_URLS: JSON.stringify(urls),
+      PORTAL_IMAGE_URL: urls[0]
+    });
+    return { ok: true, data: { url: urls[0], urls: urls }, message: 'Banner halaman login berhasil diperbarui.' };
   } catch (err) {
-    try {
-      file.setTrashed(true);
-    } catch (cleanupError) {
-      throw new Error((err && err.message ? err.message : String(err)) +
-        ' Gambar sementara juga gagal dibersihkan dari Google Drive: ' +
-        (cleanupError && cleanupError.message ? cleanupError.message : String(cleanupError)));
-    }
+    createdFiles.forEach(function(file) {
+      try { file.setTrashed(true); } catch (cleanupError) {}
+    });
     throw err;
   }
 }
